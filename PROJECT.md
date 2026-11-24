@@ -4,7 +4,7 @@
 
 | 版本 | 时间 | 这一版做了什么 | 标签 / 发布 | 参与方式 |
 |---|---|---|---|---|
-| `0.1.0` | 2026-07-15 | Forage 课程版：Kafka 消费 → 三道校验 → 激励 API → 更新余额 → `/balance` | [`v0.1.0`](https://github.com/7snow520/midas-core/releases/tag/v0.1.0) → `e2e0b64`（仅 tag，未发 Release） | 本人独立完成 |
+| `0.1.0` | 2026-07-15 | Forage 课程版：Kafka 消费 → 三道校验 → 激励 API → 更新余额 → `/balance` | [`v0.1.0`](https://github.com/7snow520/midas-core/releases/tag/v0.1.0) → `e2e0b64` | 本人独立完成 |
 | `0.2.0` | 2026-11-16 | 工程加固：金额精度、并发扣款、消息幂等、失败交易留痕、外部调用隔离、死信兜底 | [`v0.2.0`](https://github.com/7snow520/midas-core/releases/tag/v0.2.0) → `70aa737` | 本人提出需求与取舍，AI 协助生成 |
 | `0.2.1` | 2026-11-18 | 第三轮自查修复：拒绝路径幂等、入账 0 行回滚、txId 改指纹、激励精度对齐、失败分支统一 ProblemDetail | [`v0.2.1`](https://github.com/7snow520/midas-core/releases/tag/v0.2.1) → `0e0799b`（Latest） | 本人提出需求与取舍，AI 协助生成 |
 
