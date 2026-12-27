@@ -134,15 +134,29 @@ mvn -DskipTests package
 docker compose up --build
 ```
 
-### 方式二：本地
+### 方式二：本地（不用 Docker）
 
 ```bash
-# 1. 起 Kafka（默认 localhost:9092）
+# 0. 环境：JDK 17（Spring Boot 3.2.5 不支持 JDK 21+ 的部分特性，请用 17）
+java -version
+
+# 1. 起 Kafka（默认 localhost:9092）。本仓库不内置 broker，任选一种：
+#    1a. 已有 Docker：docker run -d --name midas-kafka -p 9092:9092 bitnami/kafka:3.7  （需配合 KRaft 环境变量，见 docker-compose.yml）
+#    1b. 本地绿色版：准备好 Kafka 3.6.2 解压目录后，用 java -cp 直接起 KRaft（Windows 新版已移除 wmic，官方 .bat 脚本不可用）：
+#        set JAVA_HOME=<jdk17 路径>
+#        java -Xmx1G -Xms1G -Dkafka.logs.dir=<kafka>\logs -Dlog4j2.configurationFile=file:<kafka>/config/log4j2.yaml ^
+#             -cp "<kafka>\libs\*" kafka.Kafka config\kraft\server.properties
+
 # 2. 起激励服务（默认 localhost:8080）
 java -jar services/transaction-incentive-api.jar
-# 3. 起应用
-mvn spring-boot:run
+
+# 3. 起应用（默认 33400，dev profile 用 H2 内存库）
+mvnw spring-boot:run
 ```
+
+**一键演示**：仓库根目录的 `demo.cmd` 会按顺序拉起上面三步（已占用则跳过），并在最后自动做两个冒烟检查（`/actuator/health` 与 `/balance`）。
+
+> **没有 Kafka 时会发生什么**：应用仍能启动、33400 端口与 `/balance` 接口照常可用，但日志会持续刷 `Connection to node -1 ... Connection refused` 并反复重连——这是 Kafka 消费者在重试，不是应用坏了。要做完整链路验证，请先把 broker 起起来；只想看接口与测试，直接 `mvn verify` 即可（测试用嵌入式 broker，不需要外部 Kafka）。
 
 查询余额：`curl "http://localhost:33400/balance?userId=1"`。用户不存在返回 404 且响应体是 ProblemDetail（`detail` 写明是哪个 userId），而不是余额 0——调用方一套解析逻辑就能覆盖全部失败分支。
 
