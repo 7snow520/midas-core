@@ -1,20 +1,30 @@
 @echo off
+chcp 65001 >nul
 rem ============================================================
-rem  midas-core Ò»¼üÑİÊ¾Æô¶¯Æ÷£¨ÃæÊÔÏÖ³¡ÓÃ£©
-rem  ÒÀ´ÎÀ­Æğ£ºKafka - ¼¤Àø·şÎñ - Ó¦ÓÃ£¬×îºó×öÁ½¸öÃ°ÑÌ¼ì²é
-rem  ÓÃ·¨£ºË«»÷±¾ÎÄ¼ş£¬»òÔÚ cmd ÀïÖ´ĞĞ demo.cmd
-rem  ×¢Òâ£º±¾ÎÄ¼ş±ØĞëÊÇ GBK(ANSI) ±àÂë¡£¸Ä³É UTF-8 »áÈÃ cmd ½âÎö´íĞĞ¡£
-rem        ÉèÖÃ DEMO_NOPAUSE=1 ¿ÉÌø¹ı½áÎ²µÄÔİÍ££¨±ãÓÚ×Ô¶¯»¯£©¡£
+rem  midas-core ä¸€é”®æ¼”ç¤ºå¯åŠ¨å™¨ï¼ˆé¢è¯•ç°åœºç”¨ï¼‰
+rem  ä¾æ¬¡æ‹‰èµ·ï¼šKafka - æ¿€åŠ±æœåŠ¡ - åº”ç”¨ï¼Œæœ€ååšä¸¤ä¸ªå†’çƒŸæ£€æŸ¥
+rem  ç”¨æ³•ï¼šåŒå‡»æœ¬æ–‡ä»¶ï¼Œæˆ–åœ¨ cmd é‡Œæ‰§è¡Œ demo.cmd
+rem  æ³¨æ„ï¼šæœ¬æ–‡ä»¶æ˜¯ UTF-8ï¼ˆæ—  BOMï¼‰ï¼Œç¬¬ 2 è¡Œ chcp 65001 ä¹‹åæ‰å…è®¸å‡ºç°ä¸­æ–‡ï¼›
+rem        åŠ  BOM æˆ–æŠŠä¸­æ–‡å†™åœ¨ chcp ä¹‹å‰ï¼Œcmd éƒ½ä¼šè§£æé”™è¡Œã€‚
+rem        è®¾ç½® DEMO_NOPAUSE=1 å¯è·³è¿‡ç»“å°¾çš„æš‚åœï¼ˆä¾¿äºè‡ªåŠ¨åŒ–ï¼‰ã€‚
 rem ============================================================
 setlocal
 set "PROJ=%~dp0"
 set "PROJ=%PROJ:~0,-1%"
-set "JAVA_HOME=C:\Program Files\Java\jdk-17.0.19"
+rem JAVA_HOMEï¼šä¼˜å…ˆç”¨ç°æœ‰ç¯å¢ƒå˜é‡ï¼Œæœªè®¾ç½®æ—¶æ‰é€€å›é»˜è®¤è·¯å¾„ï¼›æ‰¾ä¸åˆ°å°±ç›´æ¥æŠ¥é”™é€€å‡º
+if not defined JAVA_HOME set "JAVA_HOME=C:\Program Files\Java\jdk-17.0.19"
 set "JAVA=%JAVA_HOME%\bin\java.exe"
-set "KAFKA_HOME=D:\kafka_2.13-3.6.2"
+if not exist "%JAVA%" (
+    echo [é”™è¯¯] æœªæ‰¾åˆ° java.exeï¼š%JAVA%
+    echo        è¯·å…ˆæŠŠ JAVA_HOME æŒ‡å‘ JDK 17 å®‰è£…ç›®å½•ï¼Œå†è¿è¡Œæœ¬è„šæœ¬ã€‚
+    if not defined DEMO_NOPAUSE pause
+    exit /b 1
+)
+rem KAFKA_HOMEï¼šåŒä¸Šï¼Œæœªè®¾ç½®æ—¶é€€å›é»˜è®¤è·¯å¾„ï¼›ç›®å½•ä¸å­˜åœ¨æ—¶åé¢èµ° :kafka_missing æç¤º
+if not defined KAFKA_HOME set "KAFKA_HOME=D:\kafka_2.13-3.6.2"
 set "KAFKA_START=%KAFKA_HOME%\start-kafka.cmd"
 
-echo ==== midas-core ÑİÊ¾Æô¶¯Æ÷ ====
+echo ==== midas-core æ¼”ç¤ºå¯åŠ¨å™¨ ====
 echo.
 
 netstat -ano | findstr ":9092 " >nul
@@ -26,53 +36,53 @@ if not errorlevel 1 set "SKIP_APP=1"
 
 if defined SKIP_KAFKA goto :kafka_skip
 if not exist "%KAFKA_START%" goto :kafka_missing
-echo [1/3] Æô¶¯ Kafka£¨9092£©...
+echo [1/3] å¯åŠ¨ Kafkaï¼ˆ9092ï¼‰...
 start "midas-kafka" /D "%KAFKA_HOME%" "%KAFKA_START%"
 timeout /t 15 >nul
 goto :incentive
 
 :kafka_missing
-echo [1/3] Ìø¹ı£ºÕÒ²»µ½ %KAFKA_START%
-echo       Ã»ÓĞ±¾µØ Kafka Ê±Çë¸ÄÓÃ Docker£ºmvn -DskipTests package ^&^& docker compose up --build
+echo [1/3] è·³è¿‡ï¼šæ‰¾ä¸åˆ° %KAFKA_START%
+echo       æ²¡æœ‰æœ¬åœ° Kafka æ—¶è¯·æ”¹ç”¨ Dockerï¼šdocker compose up --build
 goto :incentive
 
 :kafka_skip
-echo [1/3] 9092 ÒÑÔÚ¼àÌı£¬Kafka Ìø¹ı¡£
+echo [1/3] 9092 å·²åœ¨ç›‘å¬ï¼ŒKafka è·³è¿‡ã€‚
 
 :incentive
 if defined SKIP_INCENTIVE goto :incentive_skip
-echo [2/3] Æô¶¯¼¤Àø·şÎñ£¨8080£©...
+echo [2/3] å¯åŠ¨æ¿€åŠ±æœåŠ¡ï¼ˆ8080ï¼‰...
 start "midas-incentive" /D "%PROJ%" "%JAVA%" -jar services\transaction-incentive-api.jar
 timeout /t 12 >nul
 goto :app
 
 :incentive_skip
-echo [2/3] 8080 ÒÑÔÚ¼àÌı£¬¼¤Àø·şÎñÌø¹ı¡£
+echo [2/3] 8080 å·²åœ¨ç›‘å¬ï¼Œæ¿€åŠ±æœåŠ¡è·³è¿‡ã€‚
 
 :app
 if defined SKIP_APP goto :app_skip
-echo [3/3] Æô¶¯Ó¦ÓÃ£¨33400£©£¬Ê×´ÎÆô¶¯Ô¼ 20~30 Ãë...
+echo [3/3] å¯åŠ¨åº”ç”¨ï¼ˆ33400ï¼‰ï¼Œé¦–æ¬¡å¯åŠ¨çº¦ 20~30 ç§’...
 start "midas-app" /D "%PROJ%" cmd /k mvnw.cmd spring-boot:run
 timeout /t 30 >nul
 goto :smoke
 
 :app_skip
-echo [3/3] 33400 ÒÑÔÚ¼àÌı£¬Ó¦ÓÃÌø¹ı¡£
+echo [3/3] 33400 å·²åœ¨ç›‘å¬ï¼Œåº”ç”¨è·³è¿‡ã€‚
 goto :smoke
 
 :smoke
 echo.
-echo ---- Ã°ÑÌ¼ì²é ----
-echo [½¡¿µ¼ì²é] GET /actuator/health          Ô¤ÆÚ 200 + status UP
+echo ---- å†’çƒŸæ£€æŸ¥ ----
+echo [å¥åº·æ£€æŸ¥] GET /actuator/health          é¢„æœŸ 200 + status UP
 curl -s -o NUL -w "            HTTP %%{http_code}\n" http://localhost:33400/actuator/health
-echo [²éÓà¶î]   GET /balance?userId=1         dev ÄÚ´æ¿â¸ÕÆô¶¯ÎŞÊı¾İ£¬Ô¤ÆÚ 404
+echo [æŸ¥ä½™é¢]   GET /balance?userId=1         dev å†…å­˜åº“åˆšå¯åŠ¨æ— æ•°æ®ï¼Œé¢„æœŸ 404
 curl -s -w "\n" "http://localhost:33400/balance?userId=1"
-echo [²éÓà¶î]   GET /balance?userId=999       ²»´æÔÚÓÃ»§£¬Ô¤ÆÚ 404 + ProblemDetail
+echo [æŸ¥ä½™é¢]   GET /balance?userId=999       ä¸å­˜åœ¨ç”¨æˆ·ï¼Œé¢„æœŸ 404 + ProblemDetail
 curl -s -w "\n" "http://localhost:33400/balance?userId=999"
 echo.
-echo ¶Ë¿ÚËÙ²é£º9092 Kafka / 8080 ¼¤Àø·şÎñ / 33400 Ó¦ÓÃ
-echo ÍêÕûÊı¾İÁ÷ÑéÖ¤£ºÏò topic transactions ·¢Ò»Ìõ JSON ½»Ò×ÏûÏ¢ºóÔÙ²é /balance
-echo ¹Ø±Õ£ºÖ±½Ó¹ØµôÈı¸ö´°¿Ú¼´¿É
+echo ç«¯å£é€ŸæŸ¥ï¼š9092 Kafka / 8080 æ¿€åŠ±æœåŠ¡ / 33400 åº”ç”¨
+echo å®Œæ•´æ•°æ®æµéªŒè¯ï¼šå‘ topic transactions å‘ä¸€æ¡ JSON äº¤æ˜“æ¶ˆæ¯åå†æŸ¥ /balance
+echo å…³é—­ï¼šç›´æ¥å…³æ‰ä¸‰ä¸ªçª—å£å³å¯
 echo.
 
 if defined DEMO_NOPAUSE goto :end
