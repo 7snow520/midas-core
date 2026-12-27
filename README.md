@@ -137,11 +137,27 @@ docker compose up --build
 ### 方式二：本地（不用 Docker）
 
 ```bash
-# 0. 环境：JDK 17（Spring Boot 3.2.5 不支持 JDK 21+ 的部分特性，请用 17）
+# 0. 环境：JDK 17（Spring Boot 3.2.5 官方支持 JDK 17–21，本项目以 17 为目标版本）
 java -version
 
 # 1. 起 Kafka（默认 localhost:9092）。本仓库不内置 broker，任选一种：
-#    1a. 已有 Docker：docker run -d --name midas-kafka -p 9092:9092 bitnami/kafka:3.7  （需配合 KRaft 环境变量，见 docker-compose.yml）
+#    1a. 已有 Docker（官方 apache/kafka 镜像，单节点 KRaft，advertised 指向 localhost）：
+#        docker run -d --name midas-kafka -p 9092:9092 \
+#          -e KAFKA_NODE_ID=1 -e KAFKA_PROCESS_ROLES=broker,controller \
+#          -e KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093 \
+#          -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092 \
+#          -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093 \
+#          -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER \
+#          -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT \
+#          -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 \
+#          -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 \
+#          -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 \
+#          -e KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0 \
+#          apache/kafka:3.7.2
+#        （Windows cmd 不认 `\` 续行，请把上面写成一行；Git Bash / PowerShell 可直接用）
+#        注一：原先的 bitnami/kafka 免费 tag 已于 2025-08 迁出公共仓库，bitnami/kafka:3.7 现在拉不到，故换官方镜像。
+#        注二：apache/kafka 镜像只要覆盖任意一项配置，内置默认值就全部失效，所以上面 KRaft 必需项要成套写全。
+#        注三：3.7.2 不是「最新稳定版」，选它是为了和 Spring Boot 3.2.5 管理的 kafka-clients 3.7.x 保持同一个小版本。
 #    1b. 本地绿色版：准备好 Kafka 3.6.2 解压目录后，用 java -cp 直接起 KRaft（Windows 新版已移除 wmic，官方 .bat 脚本不可用）：
 #        set JAVA_HOME=<jdk17 路径>
 #        java -Xmx1G -Xms1G -Dkafka.logs.dir=<kafka>\logs -Dlog4j2.configurationFile=file:<kafka>/config/log4j2.yaml ^
