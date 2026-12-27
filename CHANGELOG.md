@@ -6,7 +6,21 @@
 
 ## [Unreleased]
 
-（暂无）
+尚未发版：本次只有工程配置与文档变化，没有业务行为变化，按本文件口径不进 0.3.0（0.3.0 留给功能加固），所以 `pom.xml` 的 `<version>` 仍是 0.2.1，最新 Release 仍是 v0.2.1。
+
+> 版本边界（避免同一个版本号对应两份产物）：上文各版本的 0.2.1 指 tag `v0.2.1` 对应的产物；main 分支上 `pom.xml` 里同样写着 0.2.1，但已包含本段未发版改动，两者打出的 jar 内容不同。下次发版时统一升到一个新版本号（按改动性质取补丁版 0.2.2 或功能版 0.3.0），不会让同一个 0.2.1 长期对应两份不同的东西。
+
+### Changed
+- `pom.xml` 增加 `spring-boot-starter-actuator`；`application.yml` 的 `management` 段把 HTTP 暴露范围显式限定为 `health`、并设 `show-details: never`。默认值不是契约：将来新增端点不会被默认放出去（`env`/`beans`/`heapdump`），health 明细也不会带出数据库、磁盘等信息。
+- `demo.cmd` 改 UTF-8（无 BOM）+ `chcp 65001`，中文不再乱码；`JAVA_HOME`/`KAFKA_HOME` 改为「先用环境变量、缺失才退回默认路径」，找不到 JDK 时明确报错退出而不是继续跑到一半失败。
+
+### Added
+- `启动说明.md`：本地启动顺序、每步验收判据、四个环境坑（字节码版本、wmic 缺失、push 被重置）与端口速查。
+- Qodana 代码检查：`qodana.yaml` + `.github/workflows/qodana_code_quality.yml`（依赖仓库 secret `QODANA_TOKEN`，fork 后需自行配置）。
+
+### Fixed
+- README 两处会误导人的说法：JDK 兼容区间原写「Spring Boot 3.2.5 不支持 JDK 21+」，实际官方支持 17–21；Kafka 启动命令里的 `bitnami/kafka:3.7` 已从公共仓库迁出、无法拉取，改用官方 `apache/kafka:3.7.2`。
+- `qodana.yaml` 的 `projectJDK` 由 `"24"` 改回 `"17"`，与 `pom.xml` 的 `java.version` 一致。
 
 ## [0.2.1] - 2026-11-18
 
