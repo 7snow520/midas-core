@@ -182,6 +182,8 @@ mvn test -Dtest=KafkaEndToEndTest -Dincentive.base-url=http://localhost:18081/in
 
 配置文件位于 `src/main/resources/application*.yml`，随 jar 一起打包——不要放在仓库根目录，那样只有「从仓库根目录启动」时才读得到，换目录或进容器就丢配置。
 
+健康检查：`GET /actuator/health` → `{"status":"UP"}`。暴露范围在 `application.yml` 的 `management` 段显式限定为 `health`、且 `show-details: never`——默认值不是契约，避免以后新增端点（`env`/`beans`/`heapdump`）时被默认放出去，也避免 health 明细对外泄露数据库、磁盘等信息。
+
 ## 测试
 
 ```bash

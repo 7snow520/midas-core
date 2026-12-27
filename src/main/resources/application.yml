@@ -41,3 +41,14 @@ spring:
         enable.idempotence: true
     listener:
       ack-mode: record
+
+# 健康检查端点：默认值不是契约，显式限定为「只开 health、不吐明细」。
+# 这样以后引入新端点（env/beans/heapdump 等）也不会因为默认值放出去。
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

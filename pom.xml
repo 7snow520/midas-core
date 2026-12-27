@@ -66,6 +66,8 @@
             <artifactId>spring-kafka-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 健康检查端点：供容器探活与 demo.cmd 冒烟检查使用；
+             暴露范围在 application.yml 的 management 段显式限定为 health -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
