@@ -5,8 +5,12 @@
 #      本机开发想用内存库时不必走 compose，直接 `mvn spring-boot:run`（默认 dev = H2）。
 services:
   kafka:
-    # 注意：apache/kafka 镜像「只要覆盖任意一项配置，默认值全部失效」，
-    # 所以下面 KRaft 必需项与单节点副本数项必须成套写全，少一项容器会起不来。
+    # 注意：apache/kafka 镜像「只要覆盖任意一项配置，默认值全部失效」，所以下面必须成套写全，缺项后果分三层：
+    # - KRaft 必需项（PROCESS_ROLES / LISTENERS / CONTROLLER_LISTENER_NAMES /
+    #   LISTENER_SECURITY_PROTOCOL_MAP / CONTROLLER_QUORUM_VOTERS）缺任何一项，容器直接 ConfigException 起不来；
+    # - 单节点副本数三项（OFFSETS_TOPIC / TRANSACTION_STATE_LOG 的 replication.factor 与 min.isr）
+    #   缺失会在建内部 topic 时报 InvalidReplicationFactorException；
+    # - GROUP_INITIAL_REBALANCE_DELAY_MS 缺了只让首次 rebalance 多等 3 秒（Kafka 默认 3000ms），不影响启动。
     image: apache/kafka:3.7.2
     environment:
       KAFKA_NODE_ID: "1"
@@ -16,6 +20,7 @@ services:
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
